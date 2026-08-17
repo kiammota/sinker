@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Sitemap base do site. As páginas institucionais estão fixas abaixo.
+  Produtos e coleções são carregados dinamicamente via Shopify Storefront
+  API e não existem como URLs estáticas indexáveis por padrão — para
+  incluí-los aqui, adicione uma linha <url> por handle de produto/coleção
+  (ex: /product.html?handle=camiseta-preta) sempre que publicar itens novos,
+  ou automatize a geração deste arquivo com uma função serverless que
+  consulta a Storefront API. Instruções completas no README.md.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://sinker.com.br/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://sinker.com.br/collection.html?handle=roupas</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.8</priority>
+  </url>
+</urlset>
