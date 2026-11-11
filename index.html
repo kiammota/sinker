@@ -1,184 +1,1026 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Conheça a Sinker. Esporte, moda e identidade baiana.">
+  <title>Sinker — Olá</title>
 
-  <title>Sinker — Para Quem Vive o Movimento</title>
-  <meta name="description" content="Sinker é streetwear com atitude: camisetas, shorts e acessórios para quem vive o movimento. Frete para todo o Brasil e parcelamento em até 3x." />
-  <meta name="keywords" content="sinker, streetwear, moda urbana, camisetas streetwear, roupas streetwear brasil" />
-  <link rel="canonical" href="https://sinker.com.br/" />
+  <link rel="icon" type="image/png" href="assets/logo.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 
-  <meta property="og:type" content="website" />
-  <meta property="og:title" content="Sinker — Para Quem Vive o Movimento" />
-  <meta property="og:description" content="Streetwear com atitude. Cada peça carrega identidade, criatividade e propósito." />
-  <meta property="og:image" content="/assets/logo.png" />
-  <meta property="og:url" content="https://sinker.com.br/" />
-  <meta property="og:locale" content="pt_BR" />
+  <style>
+    :root {
+      --yellow: #f5d400;
+      --black: #090909;
+      --white: #ffffff;
+    }
 
-  <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Sinker — Para Quem Vive o Movimento" />
-  <meta name="twitter:description" content="Streetwear com atitude. Cada peça carrega identidade, criatividade e propósito." />
-  <meta name="twitter:image" content="/assets/logo.png" />
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  <link rel="icon" href="/assets/logo.png" type="image/png" />
+    html {
+      background: var(--black);
+      scroll-behavior: smooth;
+    }
 
-  <link rel="preload" href="/assets/logo.png" as="image" />
-  <link rel="preload" href="/assets/fundo.jpg" as="image" />
+    /* IMPORTANTE: o body NÃO tem background, senão ele cobre o canvas do fundo */
+    body {
+      color: var(--white);
+      font-family: 'Inter', sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
 
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Permanent+Marker&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet" />
+    body.locked { overflow: hidden; }
 
-  <link rel="stylesheet" href="css/style.css" />
-  <link rel="stylesheet" href="css/responsive.css" />
+    /* ---------- Fundo WebGL ---------- */
+    /* Imagem de fundo (fica por baixo do texto animado) */
+    .bgimg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse at center, rgba(0, 0, 0, 0) 35%, rgba(0, 0, 0, 0.6) 100%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0.34) 40%, rgba(0, 0, 0, 0.78)),
+        url('assets/historia-fundo.png') center 42% / cover no-repeat,
+        #090909;
+      animation: bgMove 24s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgMove {
+      from { transform: scale(1); }
+      to   { transform: scale(1.08); }
+    }
+
+    #gl {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      display: block;
+      pointer-events: none;
+    }
+
+    main {
+      position: relative;
+      z-index: 2;
+      width: min(100% - 40px, 1100px);
+      margin: 0 auto;
+    }
+
+    /* ---------- Letras interativas ---------- */
+    .fx .ch {
+      display: inline-block;
+      will-change: transform;
+      transform-origin: 50% 60%;
+    }
+
+    .outline .ch {
+      color: transparent;
+      -webkit-text-stroke: 1.5px rgba(255, 255, 255, 0.9);
+    }
+
+    /* ---------- Hero ---------- */
+    .hero {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .logo {
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      margin-bottom: 6px;
+      filter: drop-shadow(0 5px 20px rgba(0, 0, 0, 0.5));
+    }
+
+    .ola {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      font-size: clamp(130px, 30vw, 320px);
+      line-height: 0.88;
+      letter-spacing: 0.02em;
+      text-shadow: 0 6px 50px rgba(0, 0, 0, 0.55);
+      user-select: none;
+    }
+
+    .ola .ch:last-child { color: var(--yellow); }
+
+    .lead {
+      margin: 18px 0 34px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.9);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    .lead strong { color: var(--yellow); font-weight: 800; }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn {
+      min-height: 56px;
+      padding: 0 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--yellow);
+      border: 1px solid var(--yellow);
+      color: var(--black);
+      text-decoration: none;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s ease, color .2s ease, transform .2s ease;
+      box-shadow: 0 10px 35px rgba(245, 212, 0, 0.22);
+    }
+
+    .btn:hover {
+      background: transparent;
+      color: var(--yellow);
+      transform: translateY(-3px);
+    }
+
+    .btn.ghost {
+      background: rgba(9, 9, 9, 0.35);
+      color: var(--white);
+      border-color: rgba(255, 255, 255, 0.45);
+      box-shadow: none;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .btn.ghost:hover { color: var(--yellow); border-color: var(--yellow); }
+
+    .arrow { font-size: 18px; transition: transform .2s ease; }
+    .btn:hover .arrow { transform: translateX(4px); }
+
+    /* ---------- Frase gigante ---------- */
+    .statement {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 80px 0;
+    }
+
+    .statement h2 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      font-size: clamp(84px, 21vw, 230px);
+      line-height: 0.9;
+      letter-spacing: 0.02em;
+      text-shadow: 0 6px 40px rgba(0, 0, 0, 0.5);
+      user-select: none;
+    }
+
+    .statement h2.right { text-align: right; }
+
+    .statement p {
+      margin-top: 28px;
+      max-width: 420px;
+      font-size: 13px;
+      font-weight: 600;
+      line-height: 1.8;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.85);
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.7);
+    }
+
+    /* ---------- História (no final) ---------- */
+    .story {
+      min-height: 80vh;
+      display: flex;
+      align-items: center;
+      padding: 80px 0;
+    }
+
+    .biography {
+      width: min(100%, 760px);
+      margin: 0 auto;
+      padding: 38px 34px;
+      background: rgba(10, 10, 10, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .biography h3 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      font-size: 40px;
+      letter-spacing: 0.08em;
+      color: var(--yellow);
+      margin-bottom: 14px;
+    }
+
+    .biography p {
+      font-size: 16px;
+      line-height: 1.9;
+      color: rgba(255, 255, 255, 0.95);
+    }
+
+    footer {
+      padding: 20px 0 60px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.85);
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.7);
+    }
+
+    footer a {
+      color: var(--yellow);
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      transition: opacity .2s ease;
+    }
+
+    footer a:hover { opacity: 0.7; }
+
+    /* ---------- Revelar ao rolar ---------- */
+    .reveal {
+      opacity: 0;
+      transform: translateY(28px);
+      transition: opacity 1s ease, transform 1s cubic-bezier(.2, .7, .2, 1);
+      transition-delay: var(--d, 0s);
+    }
+
+    .reveal.in { opacity: 1; transform: none; }
+
+    /* ---------- Tela de entrada ---------- */
+    .gate {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      text-align: center;
+      padding: 24px;
+      background: rgba(9, 9, 9, 0.84);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      transition: opacity .9s ease, visibility .9s ease;
+    }
+
+    .gate.out { opacity: 0; visibility: hidden; pointer-events: none; }
+
+    .gate-logo { width: 96px; height: 96px; object-fit: contain; }
+
+    .gate-eyebrow {
+      color: var(--yellow);
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+    }
+
+    .gate-title {
+      font-family: 'Bebas Neue', sans-serif;
+      font-weight: 400;
+      font-size: clamp(52px, 12vw, 96px);
+      letter-spacing: 0.04em;
+      line-height: 1;
+      margin-bottom: 6px;
+    }
+
+    .gate-title span { color: var(--yellow); }
+
+    .link-btn {
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.7);
+      font-family: inherit;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      cursor: pointer;
+      padding: 8px;
+      transition: color .2s ease;
+    }
+
+    .link-btn:hover { color: var(--yellow); }
+
+    /* ---------- Cursor ---------- */
+    .cursor {
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: 38px;
+      height: 38px;
+      margin: -19px 0 0 -19px;
+      border: 1px solid rgba(245, 212, 0, 0.85);
+      border-radius: 50%;
+      z-index: 60;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity .3s ease;
+      will-change: transform;
+    }
+
+    .cursor.on { opacity: 1; }
+
+    @media (pointer: coarse) { .cursor { display: none; } }
+
+    /* ---------- Aviso (ex.: música não carregou) ---------- */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 28px;
+      z-index: 70;
+      max-width: min(92vw, 460px);
+      padding: 14px 18px;
+      transform: translate(-50%, 20px);
+      background: rgba(9, 9, 9, 0.92);
+      border: 1px solid var(--yellow);
+      color: var(--white);
+      font-size: 12px;
+      font-weight: 600;
+      line-height: 1.6;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity .3s ease, transform .3s ease, visibility .3s ease;
+    }
+
+    .toast.show {
+      opacity: 1;
+      visibility: visible;
+      transform: translate(-50%, 0);
+    }
+
+    .vinyl-player.error .music-indicator { background: #ff4d4d; }
+
+    /* ---------- Disco de vinil ---------- */
+    .vinyl-player {
+      position: fixed;
+      z-index: 40;
+      right: 28px;
+      bottom: 28px;
+      width: 76px;
+      height: 76px;
+      border: none;
+      border-radius: 50%;
+      padding: 0;
+      background: transparent;
+      cursor: pointer;
+      transition: transform .3s ease;
+    }
+
+    .vinyl-player:hover { transform: scale(1.1); }
+
+    .vinyl {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: repeating-radial-gradient(circle, #222 0px, #222 2px, #111 3px, #292929 4px);
+      border: 3px solid #333;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, .5);
+    }
+
+    .vinyl-center {
+      width: 27px;
+      height: 27px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--yellow);
+      border: 3px solid #111;
+    }
+
+    .vinyl-label {
+      color: #111;
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 15px;
+    }
+
+    .vinyl-player.playing .vinyl { animation: spin 3s linear infinite; }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .music-indicator {
+      position: absolute;
+      top: -7px;
+      right: -5px;
+      width: 23px;
+      height: 23px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50%;
+      background: var(--yellow);
+      color: #111;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    @media (max-width: 600px) {
+      main { width: calc(100% - 32px); }
+      .logo { width: 84px; height: 84px; }
+      .lead { font-size: 10px; letter-spacing: 0.14em; }
+      .statement p { font-size: 11px; }
+      .biography { padding: 26px 22px; }
+      .biography h3 { font-size: 32px; }
+      .biography p { font-size: 14px; line-height: 1.85; }
+      .vinyl-player { width: 60px; height: 60px; right: 16px; bottom: 16px; }
+      .outline .ch { -webkit-text-stroke-width: 1px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .vinyl-player.playing .vinyl { animation: none; }
+      .bgimg { animation: none; }
+      .reveal { transition-duration: .01ms; }
+    }
+  </style>
 </head>
-<body class="home-page">
+<body class="locked">
 
-  <!-- LOADER -->
-  <div id="loader">
-    <div class="loader-logo">
-      <img src="assets/logo.png" alt="Sinker" width="320" height="320" />
-    </div>
+  <div class="bgimg" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="cursor" id="cursor" aria-hidden="true"></div>
+
+  <audio id="backgroundMusic" src="assets/song.mp3" loop preload="auto"></audio>
+
+  <!-- Tela de entrada: o clique em "Entrar" libera o áudio -->
+  <div class="gate" id="gate">
+    <img class="gate-logo" src="assets/logo.png" alt="Logo Sinker">
+    <p class="gate-eyebrow">Para quem vive o movimento</p>
+    <h1 class="gate-title">Olá<span>.</span></h1>
+    <button class="btn" id="enter" type="button">Entrar com som <span class="arrow">↗</span></button>
+    <button class="link-btn" id="enterMute" type="button">entrar sem som</button>
   </div>
 
-  <!-- MOBILE MENU -->
-  <div class="mobile-menu" id="mobileMenu">
-    <button class="mobile-close" aria-label="Fechar menu">✕</button>
-    <a href="index.html#home">Home</a>
-    <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" target="_blank" rel="noopener">Shop</a>
-    <a href="index.html#sobre">Sobre</a>
-    <a href="https://sinkercompany.lojavirtualnuvem.com.br/carrinho/" target="_blank" rel="noopener">Carrinho</a>
-  </div>
-
-  <!-- NAVBAR -->
-  <nav id="navbar">
-    <a class="nav-logo" href="index.html">SINKER</a>
-    <ul class="nav-links">
-      <li><a href="index.html#home">Home</a></li>
-      <li><a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" target="_blank" rel="noopener">Shop</a></li>
-      <li><a href="index.html#sobre">Sobre</a></li>
-    </ul>
-    <div class="nav-icons">
-      <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" target="_blank" rel="noopener" aria-label="Buscar" class="search-trigger" style="display:flex;align-items:center">
-        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </a>
-      <a href="https://sinkercompany.lojavirtualnuvem.com.br/conta/login/" target="_blank" rel="noopener" aria-label="Conta" style="display:flex;align-items:center">
-        <svg viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-      </a>
-      <a href="https://sinkercompany.lojavirtualnuvem.com.br/carrinho/" target="_blank" rel="noopener" aria-label="Carrinho" style="display:flex;align-items:center;gap:2px">
-        <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 0 1-8 0"/></svg>
-      </a>
-      <button class="hamburger" id="hamburger" aria-label="Menu" type="button">
-        <span></span><span></span><span></span>
-      </button>
-    </div>
-  </nav>
-
-  <!-- HERO -->
-    <section class="hero" id="home">
-    <div class="hero-bg">
-      <img class="hero-bg-image" src="assets/fundo.jpg" alt="" />
-    </div>
-    <div class="hero-circle hero-circle-1"></div>
-    <div class="hero-circle hero-circle-2"></div>
-    <div class="hero-content" id="heroContent">
-      <p class="hero-eyebrow">Para Quem Vive o Movimento</p>
-      <h1 class="hero-headline">ROUPAS QUE<br>FALAM POR<br><span>VOCÊ.</span></h1>
-      <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" class="btn-primary" target="_blank" rel="noopener">COMPRE AGORA</a>
-    </div>
-  </section>
-
-  <!-- ROUPAS -->
-  <section class="roupas-section" id="shop">
-    <div class="section-header reveal">
-      <div class="roupas-section-copy">
-        <h2 class="hero-headline">EXPLORE<br>NOSSAS<br><span>COLEÇÕES SINKER.</span></h2>
-      </div>
-    </div>
-    <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" class="btn-primary roupas-section-cta" target="_blank" rel="noopener">ADQUIRIR</a>
-  </section>
-
-  <section class="roupas-section roupas-drop" id="drop1">
-    <div class="section-header reveal">
-      <div class="roupas-section-copy">
-        <h2 class="hero-headline">NOVO DROP<br>PARA<br><span class="outro-estilo-azul">OUTRO ESTILO.</span></h2>
-      </div>
-    </div>
-    <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" class="btn-primary roupas-section-cta" target="_blank" rel="noopener">VER ROUPAS</a>
-  </section>
-  <section class="roupas-section polo-drop" id="drop2">
-    <div class="section-header reveal">
-      <div class="roupas-section-copy">
-        <h2 class="hero-headline">POLO<br>PARA<br><span class="outro-visual-azul">OUTRO VISUAL.</span></h2>
-      </div>
-    </div>
-    <a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" class="btn-primary roupas-section-cta" target="_blank" rel="noopener">VER POLOS</a>
-  </section>
-  <!-- SOBRE BANNER -->
-  <section class="sobre-banner" id="sobre">
-    <div class="sobre-bg-accent"></div>
-    <div class="sobre-content reveal">
-      <p class="sobre-eyebrow">Sobre Nós</p>
-      <h2 class="sobre-headline">MAIS QUE<br>ROUPA.<br><span style="color:var(--amarelo)">É ATITUDE.</span></h2>
-      <p class="sobre-text">A Sinker nasceu da rua, do corre e da vontade de ser diferente. Cada peça carrega identidade, criatividade e propósito.</p>
-      <div class="sobre-details">
-        <div class="sobre-detail-item">
-          <p class="sobre-detail-title">Frete para todo Brasil</p>
-          <p class="sobre-detail-sub">Envio rápido e seguro</p>
-        </div>
-        <div class="sobre-detail-item">
-          <p class="sobre-detail-title">Parcele em até 3x</p>
-          <p class="sobre-detail-sub">No cartão de crédito</p>
-        </div>
-        <div class="sobre-detail-item">
-          <p class="sobre-detail-title">Troca garantida</p>
-          <p class="sobre-detail-sub">Até 7 dias após o recebimento</p>
-        </div>
-        <div class="sobre-detail-item">
-          <p class="sobre-detail-title">Atendimento</p>
-          <p class="sobre-detail-sub">Suporte via DM</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- FOOTER -->
-  <footer>
-    <div class="footer-grid">
-      <div>
-        <div class="footer-brand-logo">SINKER</div>
-        <p class="footer-brand-text">Do underground para o mundo. Sinker é sobre conexão, estilo e autenticidade.</p>
-      </div>
-      <div>
-        <p class="footer-col-title">Informações</p>
-        <ul class="footer-links">
-          <li><a href="index.html#sobre">Sobre nós</a></li>
-          <li><a href="https://sinkercompany.lojavirtualnuvem.com.br/produtos/" target="_blank" rel="noopener">Catálogo</a></li>
-          <li><a href="https://sinkercompany.lojavirtualnuvem.com.br/contato/" target="_blank" rel="noopener">Contato</a></li>
-          <li><a href="https://sinkercompany.lojavirtualnuvem.com.br/" target="_blank" rel="noopener">Loja Nuvemshop</a></li>
-        </ul>
-      </div>
-      <div>
-        <p class="footer-col-title">Siga a Sinker</p>
-        <div class="social-links">
-          <a class="social-link" href="https://www.instagram.com/sinkerfits/" target="_blank" rel="noopener" aria-label="Instagram">
-            <svg viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
-          </a>
-        </div>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <p class="footer-copy">© 2024 Sinker. Todos os direitos reservados.</p>
-    </div>
-  </footer>
-
-  <!-- BACK TO TOP -->
-  <button class="back-top" id="backTop" aria-label="Voltar ao topo">
-    <svg viewBox="0 0 24 24"><line x1="12" y1="19" x2="12" y2="5"/><polyline points="5 12 12 5 19 12"/></svg>
+  <button class="vinyl-player" id="musicToggle" type="button" aria-label="Reproduzir música" aria-pressed="false">
+    <span class="vinyl">
+      <span class="vinyl-center"><span class="vinyl-label">S</span></span>
+    </span>
+    <span class="music-indicator">♫</span>
   </button>
 
-  <script src="js/config.js"></script>
-  <script src="js/main.js"></script>
+  <main>
+
+    <section class="hero">
+      <img class="logo reveal" src="assets/logo.png" alt="Logo Sinker">
+
+      <h1 class="ola fx reveal" style="--d:.1s">Olá.</h1>
+
+      <p class="lead reveal" style="--d:.25s">
+        Bem-vindo à <strong>Sinker</strong> · Esporte, moda e identidade baiana
+      </p>
+
+      <div class="actions reveal" style="--d:.4s">
+        <a
+          class="btn"
+          href="https://sinkercompany.lojavirtualnuvem.com.br/produtos?utm_source=ig&utm_medium=social&utm_content=link_in_bio&utm_id=97760_v0_s00_e0_tv3"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          Acessar a Sinker <span class="arrow">↗</span>
+        </a>
+        <a class="btn ghost" href="#historia">Nossa história <span class="arrow">↓</span></a>
+      </div>
+    </section>
+
+    <section class="statement">
+      <h2 class="fx reveal">Esporte</h2>
+      <h2 class="fx outline right reveal">Moda</h2>
+      <h2 class="fx reveal">Bahia.</h2>
+      <p class="reveal">Dois universos, uma identidade: a Bahia nos anos 2000.</p>
+    </section>
+
+    <section class="story" id="historia">
+      <div class="biography reveal">
+        <h3>A história da Sinker</h3>
+        <p>
+          A Sinker nasceu de um sonho que surgiu em 2023 e que,
+          em 2025, finalmente começou a sair do papel. Mais do
+          que criar uma marca de roupas, nossa ideia sempre foi
+          conectar dois universos: esporte e moda, levando a
+          identidade da Bahia para o cenário dos anos 2000.
+        </p>
+      </div>
+    </section>
+
+    <footer>
+      <span>Sinker · Desde a rua, para o mundo</span>
+      <a href="https://www.instagram.com/sinkerfits/" target="_blank" rel="noopener noreferrer">@sinkerfits</a>
+    </footer>
+
+  </main>
+
+<script>
+(() => {
+  'use strict';
+
+  const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  /* ==========================================================
+     1) LETRAS INTERATIVAS (divide os textos .fx em letras)
+     ========================================================== */
+  document.querySelectorAll('.fx').forEach(el => {
+    const text = el.textContent.trim();
+    el.setAttribute('aria-label', text);
+    el.textContent = '';
+    for (const ch of text) {
+      if (ch === ' ') { el.appendChild(document.createTextNode(' ')); continue; }
+      const s = document.createElement('span');
+      s.className = 'ch';
+      s.setAttribute('aria-hidden', 'true');
+      s.textContent = ch;
+      el.appendChild(s);
+    }
+  });
+  const chars = [...document.querySelectorAll('.fx .ch')];
+  const accentChars = new Set(document.querySelectorAll('.ola .ch:last-child'));
+
+  /* ==========================================================
+     2) ESTADO DO PONTEIRO (mouse e dedo)
+     ========================================================== */
+  const pointer = { x: innerWidth / 2, y: innerHeight / 2, active: false };
+  let touchTimer = 0;
+
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    pointer.x = e.clientX; pointer.y = e.clientY; pointer.active = true;
+  }, { passive: true });
+
+  const onTouch = e => {
+    const t = e.touches[0];
+    if (!t) return;
+    pointer.x = t.clientX; pointer.y = t.clientY; pointer.active = true;
+    clearTimeout(touchTimer);
+  };
+  addEventListener('touchstart', onTouch, { passive: true });
+  addEventListener('touchmove', onTouch, { passive: true });
+  addEventListener('touchend', () => {
+    clearTimeout(touchTimer);
+    touchTimer = setTimeout(() => { pointer.active = false; }, 700);
+  }, { passive: true });
+
+  document.documentElement.addEventListener('mouseleave', () => { pointer.active = false; });
+  addEventListener('blur', () => { pointer.active = false; });
+
+  /* ==========================================================
+     3) FUNDO WEBGL: texto "sinker2026" deformado por shader
+     ========================================================== */
+  const glCanvas = document.getElementById('gl');
+  const tc = document.createElement('canvas');      // textura de texto (2D)
+  const t2 = tc.getContext('2d');
+
+  const FONT = "'Bebas Neue', Impact, 'Arial Narrow', sans-serif";
+  const UNIT = 'sinker2026   *   ';
+  const SIZES = [96, 150, 70, 200, 110, 64, 170, 84];
+
+  let gl = null, prog = null, tex = null, U = {};
+  let W = innerWidth, H = innerHeight, ts = 1, lastW = 0, lastH = 0;
+  let rows = [];
+
+  const VERT = `
+    attribute vec2 aPos;
+    varying vec2 vUv;
+    void main(){ vUv = aPos * 0.5 + 0.5; gl_Position = vec4(aPos, 0.0, 1.0); }
+  `;
+
+  const FRAG = `
+    precision highp float;
+    varying vec2 vUv;
+    uniform sampler2D uTex;
+    uniform vec2  uRes;
+    uniform vec2  uMouse;
+    uniform float uTime, uScroll, uVel, uStrength, uSpeed;
+
+    float hash(vec2 p){ return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+
+    void main(){
+      float aspect = uRes.x / uRes.y;
+      vec2 uv = vUv;
+
+      vec2 p  = uv - uMouse;
+      vec2 pa = vec2(p.x * aspect, p.y);
+      float d = length(pa);
+      float k = smoothstep(0.34, 0.0, d) * uStrength;
+
+      // Lente: o texto perto do ponteiro cresce
+      uv -= p * k * 0.55;
+
+      // Ondulação que sai do ponteiro
+      vec2 dir = d > 0.0001 ? pa / d : vec2(0.0);
+      float wave = sin(d * 38.0 - uTime * 5.0) * (0.004 + 0.012 * uSpeed) * k;
+      uv += vec2(dir.x / aspect, dir.y) * wave;
+
+      // Rolagem da página entorta o texto
+      uv.x += sin(uv.y * 9.0 + uTime * 0.6) * uVel * 0.02;
+      uv.y += uScroll * 0.12;
+      uv.y += sin(uv.x * 3.0 + uTime * 0.4) * 0.002;
+
+      // Eco suave em tons de cinza (sem separar cores)
+      float ca = 0.003 * k + 0.003 * abs(uVel);
+      float c0 = texture2D(uTex, fract(uv)).r;
+      float c1 = texture2D(uTex, fract(uv + vec2(ca, 0.0))).r;
+      float c2 = texture2D(uTex, fract(uv - vec2(ca, 0.0))).r;
+      float m = max(c0, 0.45 * max(c1, c2));
+
+      // Tons tirados da foto de fundo (neutros e quentes, quase sem cor)
+      vec3 baseTone = vec3(0.788, 0.741, 0.710);   // #c9bdb5
+      vec3 hotTone  = vec3(0.949, 0.922, 0.902);   // #f2ebe6
+      vec3 glowTone = vec3(0.463, 0.412, 0.392);   // #766964
+
+      // Saída com transparência: a imagem de fundo aparece por baixo do texto
+      float amp = 0.12 + 0.46 * k;
+      vec3 tone = mix(baseTone, hotTone, smoothstep(0.0, 0.6, k));
+      float a = m * amp;
+      vec3 rgb = tone * a;             // cor já multiplicada pelo alpha
+
+      // Brilho discreto ao redor do ponteiro
+      float glow = 0.10 * smoothstep(0.5, 0.0, d) * uStrength;
+      rgb += glowTone * glow;
+      a = clamp(a + glow, 0.0, 1.0);
+      rgb = min(rgb, vec3(a));
+
+      gl_FragColor = vec4(rgb, a);
+    }
+  `;
+
+  function compile(type, src) {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src);
+    gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) {
+      console.warn('Shader:', gl.getShaderInfoLog(s));
+      return null;
+    }
+    return s;
+  }
+
+  function initGL() {
+    gl = glCanvas.getContext('webgl', { antialias: false, alpha: true, premultipliedAlpha: true, powerPreference: 'high-performance' })
+      || glCanvas.getContext('experimental-webgl');
+    if (!gl) return false;
+
+    const vs = compile(gl.VERTEX_SHADER, VERT);
+    const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+    if (!vs || !fs) return false;
+
+    prog = gl.createProgram();
+    gl.attachShader(prog, vs);
+    gl.attachShader(prog, fs);
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return false;
+    gl.useProgram(prog);
+
+    const buf = gl.createBuffer();
+    gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    const loc = gl.getAttribLocation(prog, 'aPos');
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+    tex = gl.createTexture();
+    gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+
+    ['uTex', 'uRes', 'uMouse', 'uTime', 'uScroll', 'uVel', 'uStrength', 'uSpeed']
+      .forEach(n => { U[n] = gl.getUniformLocation(prog, n); });
+    gl.uniform1i(U.uTex, 0);
+    return true;
+  }
+
+  function buildRows() {
+    rows = [];
+    const base = W < 600 ? 0.62 : 1;
+    let y = 0, i = 0;
+    while (y < tc.height + 200) {
+      const size = SIZES[i % SIZES.length] * base * ts;
+      t2.font = `${size}px ${FONT}`;
+      const period = t2.measureText(UNIT).width || size * 8;
+      rows.push({
+        y: y + size * 0.5,
+        size,
+        period,
+        off: Math.random() * period,
+        speed: (0.45 + (i % 5) * 0.3) * ts * (REDUCED ? 0 : 1),
+        dir: i % 2 ? 1 : -1,
+        outline: i % 3 === 1
+      });
+      y += size * 0.82;
+      i++;
+    }
+  }
+
+  function resize(force) {
+    const w = innerWidth, h = innerHeight;
+    if (!force && w === lastW && Math.abs(h - lastH) < 120) return;
+    lastW = w; lastH = h; W = w; H = h;
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    glCanvas.width = Math.round(W * dpr);
+    glCanvas.height = Math.round(H * dpr);
+    ts = Math.min(dpr, 1.5, 1920 / W);
+    tc.width = Math.max(2, Math.round(W * ts));
+    tc.height = Math.max(2, Math.round(H * ts));
+    if (gl) gl.viewport(0, 0, glCanvas.width, glCanvas.height);
+    buildRows();
+  }
+
+  function drawText(dt) {
+    t2.fillStyle = '#000';
+    t2.fillRect(0, 0, tc.width, tc.height);
+    t2.textBaseline = 'middle';
+    t2.textAlign = 'left';
+    t2.fillStyle = '#fff';
+    t2.strokeStyle = '#fff';
+
+    for (const r of rows) {
+      r.off += r.speed * r.dir * dt * 60;
+      r.off = ((r.off % r.period) + r.period) % r.period;
+      t2.font = `${r.size}px ${FONT}`;
+      t2.lineWidth = Math.max(1, r.size * 0.022);
+      for (let x = r.off - r.period; x < tc.width; x += r.period) {
+        if (r.outline) t2.strokeText(UNIT, x, r.y);
+        else t2.fillText(UNIT, x, r.y);
+      }
+    }
+  }
+
+  /* ==========================================================
+     4) LOOP DE ANIMAÇÃO
+     ========================================================== */
+  const mouse = { x: 0.5, y: 0.5 };
+  let strength = 0, speed = 0, scroll = 0, time = 0, last = performance.now();
+  const cursor = document.getElementById('cursor');
+  let cx = innerWidth / 2, cy = innerHeight / 2, cursorScale = 1, cursorTarget = 1;
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    time += dt;
+
+    // Alvo do ponteiro (se ninguém mexe, um "fantasma" passeia pela tela)
+    let tx, ty, tStrength;
+    if (pointer.active) {
+      tx = pointer.x / W; ty = 1 - pointer.y / H; tStrength = 1;
+    } else {
+      tx = 0.5 + 0.3 * Math.sin(time * 0.35);
+      ty = 0.5 + 0.2 * Math.cos(time * 0.5 + 1.0);
+      tStrength = REDUCED ? 0 : 0.55;
+    }
+
+    const px0 = mouse.x, py0 = mouse.y;
+    mouse.x += (tx - mouse.x) * 0.12;
+    mouse.y += (ty - mouse.y) * 0.12;
+    strength += (tStrength - strength) * 0.06;
+    speed += (clamp(Math.hypot(mouse.x - px0, mouse.y - py0) * 40, 0, 1) - speed) * 0.1;
+
+    const scrollTarget = scrollY / H;
+    const scrollDelta = scrollTarget - scroll;
+    scroll += scrollDelta * 0.08;
+    const vel = clamp(scrollDelta * 6, -1, 1);
+
+    drawText(dt);
+
+    if (gl) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, tc);
+      gl.uniform2f(U.uRes, glCanvas.width, glCanvas.height);
+      gl.uniform2f(U.uMouse, mouse.x, mouse.y);
+      gl.uniform1f(U.uTime, time);
+      gl.uniform1f(U.uScroll, scroll);
+      gl.uniform1f(U.uVel, vel);
+      gl.uniform1f(U.uStrength, strength);
+      gl.uniform1f(U.uSpeed, speed);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+
+    // Letras do primeiro plano reagem ao ponteiro
+    fxLetters(mouse.x * W, (1 - mouse.y) * H, Math.min(W, H) * 0.28 + 70, strength);
+
+    // Cursor em anel (só desktop)
+    cx += (pointer.x - cx) * 0.2;
+    cy += (pointer.y - cy) * 0.2;
+    cursorScale += (cursorTarget - cursorScale) * 0.15;
+    cursor.style.transform = `translate3d(${cx}px, ${cy}px, 0) scale(${cursorScale})`;
+
+    requestAnimationFrame(frame);
+  }
+
+  function fxLetters(px, py, R, str) {
+    const rects = chars.map(c => c.getBoundingClientRect());
+    for (let i = 0; i < chars.length; i++) {
+      const c = chars[i], r = rects[i];
+      if (r.bottom < -60 || r.top > H + 60) continue;
+
+      const dx = r.left + r.width / 2 - px;
+      const dy = r.top + r.height / 2 - py;
+      let k = Math.max(0, 1 - Math.hypot(dx, dy) / R);
+      k = k * k * (3 - 2 * k) * Math.min(1, str);
+
+      if (k < 0.004) {
+        if (c._k) {
+          c._k = 0;
+          c.style.transform = '';
+          c.style.color = '';
+          c.style.webkitTextStrokeColor = '';
+        }
+        continue;
+      }
+      if (Math.abs(k - (c._k || 0)) < 0.004) continue;
+      c._k = k;
+
+      const skew = clamp(dx / R, -1, 1) * -14 * k;
+      c.style.transform = `scale(${1 + k * 0.42}) skewX(${skew}deg)`;
+
+      const outline = c.parentElement.classList.contains('outline');
+      if (outline) {
+        c.style.color = `rgba(245, 212, 0, ${k * 0.9})`;
+        c.style.webkitTextStrokeColor = `rgb(255, ${255 - 43 * k}, ${255 * (1 - k)})`;
+      } else if (!accentChars.has(c)) {
+        c.style.color = `rgb(${255 - 10 * k}, ${255 - 43 * k}, ${255 * (1 - k)})`;
+      }
+    }
+  }
+
+  // Cursor: cresce sobre links e botões
+  addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;
+    cursor.classList.add('on');
+    cursorTarget = e.target.closest && e.target.closest('a, button') ? 1.7 : 1;
+  }, { passive: true });
+  document.documentElement.addEventListener('mouseleave', () => cursor.classList.remove('on'));
+
+  /* ==========================================================
+     5) INICIALIZAÇÃO
+     ========================================================== */
+  const ok = initGL();
+  if (!ok) {
+    // Sem WebGL: mostra a textura de texto direto (sem a deformação)
+    tc.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;opacity:.16;mix-blend-mode:screen';
+    glCanvas.replaceWith(tc);
+  }
+
+  resize(true);
+  addEventListener('resize', () => resize(false));
+  if (document.fonts && document.fonts.load) {
+    document.fonts.load('100px "Bebas Neue"').then(() => resize(true)).catch(() => {});
+  }
+  requestAnimationFrame(frame);
+
+  /* ==========================================================
+     6) REVELAR AO ROLAR
+     ========================================================== */
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    });
+  }, { threshold: 0.15 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  /* ==========================================================
+     7) MÚSICA + TELA DE ENTRADA
+     ========================================================== */
+  const music = document.getElementById('backgroundMusic');
+  const toggle = document.getElementById('musicToggle');
+  const gate = document.getElementById('gate');
+
+  function updatePlayer(playing) {
+    toggle.classList.toggle('playing', playing);
+    toggle.setAttribute('aria-pressed', String(playing));
+    toggle.setAttribute('aria-label', playing ? 'Pausar música' : 'Reproduzir música');
+  }
+
+  const toastEl = document.getElementById('toast');
+  let toastTimer = 0;
+
+  function showToast(msg, ms) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toastEl.classList.remove('show'), ms || 7000);
+  }
+
+  // Aviso na tela quando a música realmente não toca
+  function reportMusicProblem(err) {
+    const detail = (err && err.message) || '';
+    console.error('Música não tocou.', {
+      detalhe: detail,
+      src: music.currentSrc || music.src,
+      codigoDoAudio: music.error ? music.error.code : null,
+      mensagemDoAudio: music.error ? music.error.message : null
+    });
+    toggle.classList.add('error');
+    if (/^HTTP \d+/.test(detail)) {
+      showToast('Não achei a música em "assets/song.mp3". Confira o nome do arquivo e a pasta.', 9000);
+    } else {
+      showToast('O arquivo da música existe, mas o navegador não conseguiu tocar. Exporte o áudio de novo como MP3 e troque o arquivo em "assets/song.mp3".', 10000);
+    }
+  }
+
+  music.addEventListener('error', () => {
+    console.warn('Erro no elemento de áudio. Código:', music.error && music.error.code, music.error && music.error.message);
+  });
+
+  // Plano B: baixa o arquivo inteiro e toca a partir da memória.
+  // Resolve quando o servidor não lida bem com pedidos parciais (Range).
+  let blobTried = false;
+
+  function loadViaBlob() {
+    if (blobTried) return Promise.reject(new Error('plano B já tentado'));
+    blobTried = true;
+    return fetch(music.getAttribute('src'))
+      .then(r => {
+        if (!r.ok) throw new Error('HTTP ' + r.status);
+        return r.blob();
+      })
+      .then(b => {
+        music.src = URL.createObjectURL(new Blob([b], { type: 'audio/mpeg' }));
+        music.load();
+        return music.play();
+      });
+  }
+
+  function tryPlay() {
+    if (music.error) music.load();      // tenta carregar de novo se falhou antes
+    toggle.classList.remove('error');
+    return music.play()
+      .then(() => updatePlayer(true))
+      .catch(err => {
+        console.warn('play() falhou:', err && err.name);
+        if (err && err.name === 'NotAllowedError') {
+          updatePlayer(false);
+          showToast('O navegador bloqueou o som. Toque no disco no canto para ligar a música.', 6000);
+          return;
+        }
+        // Falhou ao abrir o arquivo: tenta o plano B
+        return loadViaBlob()
+          .then(() => updatePlayer(true))
+          .catch(err2 => {
+            updatePlayer(false);
+            reportMusicProblem(err2);
+          });
+      });
+  }
+
+  function enterSite(withSound) {
+    if (withSound) tryPlay();           // acontece dentro do clique, então o navegador permite
+    gate.classList.add('out');
+    document.body.classList.remove('locked');
+    setTimeout(() => { gate.style.display = 'none'; }, 1000);
+  }
+
+  document.getElementById('enter').addEventListener('click', () => enterSite(true));
+  document.getElementById('enterMute').addEventListener('click', () => enterSite(false));
+
+  toggle.addEventListener('click', () => {
+    if (music.paused) tryPlay();
+    else { music.pause(); updatePlayer(false); }
+  });
+})();
+</script>
 </body>
 </html>
